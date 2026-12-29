@@ -1,0 +1,43 @@
+name: Crear APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [principal]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Preparar Android
+        uses: android-actions/setup-android@v3
+
+      - name: Extraer proyecto
+        run: |
+          unzip -o IPHONE_18_PRO_CAMERA_ANDROID_1.0.zip -d source
+          PROJECT=$(dirname "$(find source -name settings.gradle.kts -print -quit)")
+          echo "PROJECT=$PROJECT" >> $GITHUB_ENV
+
+      - name: Compilar APK
+        run: gradle -p "$PROJECT" assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: IPHONE-18-PRO-CAMERA
+          path: '**/build/outputs/apk/debug/*.apk'
